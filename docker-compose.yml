@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:15
+    container_name: analytics-db
+    environment:
+      POSTGRES_DB: analytics
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7
+    container_name: analytics-redis
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./backend
+    container_name: analytics-backend
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/analytics
+      REDIS_URL: redis://redis:6379
+      PORT: 3000
+    depends_on:
+      - db
+      - redis
+    ports:
+      - "3001:3000"
+
+  frontend:
+    build: ./frontend
+    container_name: analytics-frontend
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
